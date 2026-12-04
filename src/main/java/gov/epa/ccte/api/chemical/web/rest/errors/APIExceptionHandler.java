@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class APIExceptionHandler extends ResponseEntityExceptionHandler {
@@ -101,11 +102,6 @@ public class APIExceptionHandler extends ResponseEntityExceptionHandler {
 
         problemDetail.setDetail(detail);
         return ResponseEntity.badRequest().body(problemDetail);
-    }
-    
-    @ExceptionHandler(InvalidBatchMsReadyRequestException.class)
-    ProblemDetail handleInvalidBatchMsReadyRequestException(InvalidBatchMsReadyRequestException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
     
     @ExceptionHandler(ConstraintViolationException.class)
