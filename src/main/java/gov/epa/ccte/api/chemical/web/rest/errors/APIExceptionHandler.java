@@ -1,6 +1,8 @@
 package gov.epa.ccte.api.chemical.web.rest.errors;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.lang.NonNull;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -11,6 +13,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class APIExceptionHandler extends ResponseEntityExceptionHandler {
@@ -80,4 +84,35 @@ public class APIExceptionHandler extends ResponseEntityExceptionHandler {
         });
         return errors;
     }
+    
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problemDetail.setTitle("Invalid request body");
+
+        String detail = "Request body is malformed.";
+        if (ex.getMessage() != null && ex.getMessage().contains("Required request body is missing")) {
+            detail = "request body must not be empty.";
+        }
+
+        problemDetail.setDetail(detail);
+        return ResponseEntity.badRequest().body(problemDetail);
+    }
+    
+    @ExceptionHandler(ConstraintViolationException.class)
+    ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        // simplify the constraint violation messages into a single string
+        String detail = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getMessage())
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(" "));
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+    }
+
 }
