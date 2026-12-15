@@ -21,7 +21,7 @@ import gov.epa.ccte.api.chemical.projection.chemicaldetail.ChemicalIdentifier;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.ChemicalStructure;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.Compact;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.NtaToolkit;
-import gov.epa.ccte.api.chemical.web.rest.requests.Page;
+//import gov.epa.ccte.api.chemical.web.rest.requests.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -32,6 +32,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 /**
  * REST controller for getting the {@link ChemicalDetail}s.
@@ -48,13 +51,13 @@ public interface ChemicalDetailApi {
 	 * @param n/a.
 	 * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the list of chemicalDetail}.
 	 */
-    @Operation(summary = "Get all data", description = "return all chemical details. The next parameter allows pagination for retrieval, but retrieval is limited to batches of 1000 per request. Please consider downloading the DSSTOX database instead accessing this information via API.")
+    @Operation(summary = "Get all data", description = "return all chemical details. Use paging parameters allows pagination for retrieval, but retrieval is limited to batches of 1000 per request. Please consider downloading the DSSTOX database instead accessing this information via API.")
     @ApiResponses(value= {
             @ApiResponse(responseCode = "200", description = "OK",  content = @Content( mediaType = "application/json",
                     schema=@Schema(oneOf = {ChemicalDetailStandard2.class, ChemicalDetailAllIds.class}))),
     })
 	@RequestMapping(value = "/all", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-	Page getAllChemicalDetails(@RequestParam(value = "next", required = false, defaultValue = "1")Long next,
+	Page<?> getAllChemicalDetails(@PageableDefault(size = 1000) Pageable pageable,
      				        @Parameter(description = "Specifies if projection is used. Option: all-ids. " +
      				        "If omitted, the default ChemicalDetailStandard2 data is returned.")
      					@RequestParam(value = "projection", required = false) String projection);

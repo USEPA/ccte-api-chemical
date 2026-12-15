@@ -29,10 +29,13 @@ import gov.epa.ccte.api.chemical.repository.ChemicalDetailRepository;
 import gov.epa.ccte.api.chemical.service.ChemicalDetailService;
 import gov.epa.ccte.api.chemical.service.SimilarSearchService;
 import gov.epa.ccte.api.chemical.web.rest.errors.UnparseableSmilesException;
-import gov.epa.ccte.api.chemical.web.rest.requests.Page;
+//import gov.epa.ccte.api.chemical.web.rest.requests.Page;
 
 import java.util.*;
 import static org.hamcrest.Matchers.hasSize;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 @ActiveProfiles("test")
 @WebMvcTest(ChemicalDetailResource.class)
@@ -331,42 +334,36 @@ public class ChemicalDetailResourceTest {
         ntaToolkit.setExpocat("Y");
         ntaToolkit.setNhanes("Y");
 
-        detailsPage = Page.builder()
-                .size(1000)
-                .total(1884812L)
-                .next(591387L)
-                .data(Collections.singletonList(standard2))
-                .build();
+        detailsPage = new PageImpl(
+                Collections.singletonList(standard2),
+                PageRequest.of(591387, 1000), 1884812);
 
-        idsPage = Page.builder()
-                .size(1000)
-                .total(1884812L)
-                .next(591387L)
-                .data(Collections.singletonList(chemicalDetailAllIds))
-                .build();
+        idsPage = new PageImpl(
+                Collections.singletonList(chemicalDetailAllIds),
+                PageRequest.of(591387, 1000), 1884812);
 
     }
 
     @Test
     void testGetAllChemicalDetails() throws Exception {
 
-        when(detailService.getAllChemicals(any(), any(), any(), eq(null))).thenReturn(detailsPage);
+        when(detailService.getAllChemicals(any(), eq(null))).thenReturn(detailsPage);
         mockMvc.perform(get("/chemical/all"))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].dtxsid").value(standard2.getDtxsid()));
+                .andExpect(jsonPath("$.content[0].dtxsid").value(standard2.getDtxsid()));
     }
 
     @Test
     void testGetAllChemicalIds() throws Exception {
 
-        when(detailService.getAllChemicals(any(), any(), any(), eq("all-ids"))).thenReturn(idsPage);
+        when(detailService.getAllChemicals(any(), eq("all-ids"))).thenReturn(idsPage);
 
         mockMvc.perform(get("/chemical/all")
                 .param("projection", "all-ids"))
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].dtxsid").value(chemicalDetailAllIds.getDtxsid()));
+                .andExpect(jsonPath("$.content[0].dtxsid").value(chemicalDetailAllIds.getDtxsid()));
     }
 
     // when no projection is provided, an exception is thrown and the request is redirected to a private switch case on the resource page (after the fact)

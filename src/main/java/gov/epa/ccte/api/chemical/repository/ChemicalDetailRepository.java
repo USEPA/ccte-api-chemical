@@ -2,7 +2,6 @@ package gov.epa.ccte.api.chemical.repository;
 
 import gov.epa.ccte.api.chemical.domain.ChemicalDetail;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.CcdAssayDetails;
-import gov.epa.ccte.api.chemical.projection.chemicaldetail.ChemicalDetailStandard2;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.Compact;
 
 import org.springframework.data.domain.Limit;
@@ -15,11 +14,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @SuppressWarnings("unused")
 @RepositoryRestResource(collectionResourceRel = "chemicalDetails", path = "chemical-details", itemResourceRel = "chemicalDetail", exported = false)
 public interface ChemicalDetailRepository extends JpaRepository<ChemicalDetail, Long> {
 
+    <T> Page<T> findBy(Pageable pageable, Class<T> type);
+    
     // Single chemical search
     @Transactional(readOnly = true)
     @RestResource(rel = "findByDtxsid", path = "by-dtxsid", exported = true)

@@ -1,18 +1,19 @@
 package gov.epa.ccte.api.chemical.web.rest;
 
-import com.epam.indigo.IndigoException;
 import gov.epa.ccte.api.chemical.projection.chemicaldetail.*;
 import gov.epa.ccte.api.chemical.service.ChemicalDetailService;
 import gov.epa.ccte.api.chemical.service.SimilarSearchService;
 import gov.epa.ccte.api.chemical.web.rest.errors.HigherNumberOfIdsException;
 import gov.epa.ccte.api.chemical.web.rest.errors.IdentifierNotFoundException;
-import gov.epa.ccte.api.chemical.web.rest.requests.Page;
-import java.util.Collections;
+//import gov.epa.ccte.api.chemical.web.rest.requests.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 @Slf4j
 @RestController
@@ -33,10 +34,16 @@ public class ChemicalDetailResource implements ChemicalDetailApi {
     }
 
     @Override
-    public Page getAllChemicalDetails(Long next, String projection) {
-        log.debug("nextCursor: {}, totalChemicals = {}", next, totalChemicals);
+    public Page<?> getAllChemicalDetails(Pageable pageable, String projectionName) {
+        log.debug("nextCursor: {}, totalChemicals = {}", pageable, totalChemicals);
 
-        return detailService.getAllChemicals(next, batchSize, totalChemicals, projection);
+        int safeSize = Math.min(pageable.getPageSize(), 1000);
+        Pageable safePageable= PageRequest.of(
+        pageable.getPageNumber(),
+                safeSize,
+                pageable.getSort());
+        
+        return detailService.getAllChemicals(safePageable, projectionName);
     }
 
     @Override
