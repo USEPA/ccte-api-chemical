@@ -32,6 +32,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -57,7 +58,7 @@ public interface ChemicalDetailApi {
                     schema=@Schema(oneOf = {ChemicalDetailStandard2.class, ChemicalDetailAllIds.class}))),
     })
 	@RequestMapping(value = "/all", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-	Page<?> getAllChemicalDetails(@PageableDefault(size = 1000) Pageable pageable,
+	Page<?> getAllChemicalDetails(@PageableDefault(size = 1000) @ParameterObject Pageable pageable,
      				        @Parameter(description = "Specifies if projection is used. Option: all-ids. " +
      				        "If omitted, the default ChemicalDetailStandard2 data is returned.")
      					@RequestParam(value = "projection", required = false) String projection);

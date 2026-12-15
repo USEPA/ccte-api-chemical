@@ -11,9 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Slf4j
 @RestController
@@ -37,13 +39,31 @@ public class ChemicalDetailResource implements ChemicalDetailApi {
     public Page<?> getAllChemicalDetails(Pageable pageable, String projectionName) {
         log.debug("nextCursor: {}, totalChemicals = {}", pageable, totalChemicals);
 
-        int safeSize = Math.min(pageable.getPageSize(), 1000);
-        Pageable safePageable= PageRequest.of(
-        pageable.getPageNumber(),
-                safeSize,
-                pageable.getSort());
+        Pageable safePageable = sanitizePageable(pageable);
         
         return detailService.getAllChemicals(safePageable, projectionName);
+    }
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "dtxsid");
+    private static final int MAX_PAGE_SIZE = 1000;
+    
+    private Pageable sanitizePageable(Pageable pageable) {
+
+        int safeSize = Math.min(pageable.getPageSize(), MAX_PAGE_SIZE);
+
+        List<Sort.Order> validOrders = pageable.getSort().stream()
+                .filter(order->ALLOWED_SORT_FIELDS.contains(order.getProperty()))
+                .toList();
+
+        // rollback to 'id ASC' if no provided sort
+        Sort safeSort = validOrders.isEmpty() ? 
+                Sort.by(Sort.Direction.ASC, "id") :
+                Sort.by(validOrders);
+        
+        return PageRequest.of(
+                pageable.getPageNumber(),
+                safeSize,
+                safeSort);
     }
 
     @Override
